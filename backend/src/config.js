@@ -1,1 +1,1 @@
-export const TOKEN_SECRET = 'secret'
+export const TOKEN_SECRET = process.env.TOKEN_SECRET || 'dev_secret_change_me';
