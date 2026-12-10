@@ -10,7 +10,7 @@ const useMenuData = () => {
     const fetchMenu = async () => {
       try {
         const res = await fetch(
-          "https://raw.githubusercontent.com/JairoMolano/flore-menu/main/menu.json"
+          "https://raw.githubusercontent.com/jmolanoo/flore-menu/main/menu.json"
         );
         const data = await res.json();
 
