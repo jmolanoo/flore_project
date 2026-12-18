@@ -1,16 +1,20 @@
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 
 const OurHistory = () => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation("common");
 
   return (
-    <div className="text-center mt-25 mx-auto max-w-5xl">
-      <h1 className="tittle mb-6">{t('ourHistory.title')}</h1>
-      <h3 className="description">
-        {t('ourHistory.description').split('\n').map((paragraph, index) => (
-          <p key={index} className="mb-4">{paragraph}</p>
-        ))}
-      </h3>
+    <div className="text-center mt-25 mx-auto max-w-5xl px-4">
+      <h1 className="section-title mb-6">{t("ourHistory.title")}</h1>
+      <div className="description">
+        {t("ourHistory.description")
+          .split("\n")
+          .map((paragraph, index) => (
+            <p key={index} className="mb-4">
+              {paragraph}
+            </p>
+          ))}
+      </div>
     </div>
   );
 };

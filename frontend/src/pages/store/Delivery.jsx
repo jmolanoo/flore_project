@@ -1,26 +1,26 @@
-import { useTranslation } from 'react-i18next';
-import Header from '../../components/store/common/Header';
-import OrderNow from '../../components/store/delivery/OrderNow';
-import FindUs from '../../components/store/common/FindUs';
-import deliveryImg from '../../assets/img/delivery/delivery.png'
-import SpawnAnimation from '../../components/store/common/SpawnAnimation';
+import { useTranslation } from "react-i18next";
+import Header from "../../components/common/Header";
+import OrderNow from "../../components/store/delivery/OrderNow";
+import FindUs from "../../components/store/common/FindUs";
+import SpawnAnimation from "../../components/common/SpawnAnimation";
+import deliveryImg from "../../assets/img/delivery/delivery.webp";
 
 const Delivery = () => {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation("common");
+
   return (
-      <>
+    <>
       <Header
         imgSrc={deliveryImg}
-        description={t('deliveryHeaderDescription.description')}
+        description={t("deliveryHeaderDescription.description")}
       />
       <SpawnAnimation>
         <OrderNow />
-      </SpawnAnimation> 
+      </SpawnAnimation>
       <SpawnAnimation>
         <FindUs />
-      </SpawnAnimation> 
-      </>
-      
+      </SpawnAnimation>
+    </>
   );
 };
 

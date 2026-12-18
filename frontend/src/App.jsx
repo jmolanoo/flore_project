@@ -1,75 +1,77 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { CartProvider } from './context/cartContext';
-import { CartUIProvider } from './context/cartUIContext';
-import { AuthProvider } from './context/AuthContext';
-import { UserProvider } from './context/UserContext.jsx';
-import { OrderProvider } from './context/OrderContext.jsx';
-import { TableProvider } from './context/TableContext.jsx';
-import { ReservationProvider } from './context/ReservationContext.jsx';
-import ProtectedRoutes from './ProtectedRoutes.jsx';
-import './assets/styles/App.css';
-import './assets/styles/EmblaCarousel.css';
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import { CartProvider } from "./context/CartContext";
+import { CartUIProvider } from "./context/CartUIContext";
+import "./assets/styles/App.css";
+import "./assets/styles/EmblaCarousel.css";
 
-import Home from './pages/store/Home';
-import Us from './pages/store/Us';
-import Menu from './pages/store/Menu';
-import Reservation from './pages/store/Reservation';
-import Delivery from './pages/store/Delivery';
+import ScrollToTop from "./components/common/ScrollToTop";
+import PublicLayout from "./layouts/PublicLayout";
+import ProtectedRoute from "./routes/ProtectedRoute";
 
-import DashboardHome  from './pages/admin/Dashboard';
-import DashboardShell from './components/admin/DashboardShell';
-import OrdersPage from './components/admin/OrdersPage';
-import ReservationsPage from './components/admin/ReservationsPage';
-import UsersPage from './components/admin/UsersPage';
-import TablesPage from './components/admin/TablesPage';
+import Home from "./pages/store/Home";
+import Us from "./pages/store/Us";
+import Menu from "./pages/store/Menu";
+import Reservation from "./pages/store/Reservation";
+import Delivery from "./pages/store/Delivery";
 
-import Navbar from './components/store/common/Navbar';
-import Footer from './components/store/common/Footer';
-import ScrollToTop from './components/store/layout/ScrollToTop';
+const AccountPage = lazy(() => import("./pages/store/AccountPage"));
+const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
+const DashboardPage = lazy(() => import("./pages/admin/DashboardPage"));
+const OrdersPage = lazy(() => import("./pages/admin/OrdersPage"));
+const ReservationsPage = lazy(() => import("./pages/admin/ReservationsPage"));
+const UsersPage = lazy(() => import("./pages/admin/UsersPage"));
+const TablesPage = lazy(() => import("./pages/admin/TablesPage"));
+const MenuManagementPage = lazy(() => import("./pages/admin/MenuManagementPage"));
+const WhatsAppSettingsPage = lazy(() => import("./pages/admin/WhatsAppSettingsPage"));
 
-import ProtectedLayout from './ProtectedLayout.jsx';
-import PublicLayout from './PublicLayout.jsx';
+function PageFallback() {
+  return (
+    <div className="min-h-[50vh] flex items-center justify-center text-[#9C7696]">
+      <span className="loading loading-spinner loading-lg" />
+    </div>
+  );
+}
 
 function App() {
   return (
     <AuthProvider>
-      <UserProvider>
-        <OrderProvider>
-          <TableProvider>
-            <ReservationProvider>
-              <CartProvider>
-                <CartUIProvider>
-                  <BrowserRouter>
-                    <Routes>
-                      {/* Rutas públicas con Navbar + Footer */}
-                      <Route element={<PublicLayout />}>
-                        <Route path="/" element={<Home />} />
-                        <Route path="/us" element={<Us />} />
-                        <Route path="/menu" element={<Menu />} />
-                        <Route path="/reservation" element={<Reservation />} />
-                        <Route path="/delivery" element={<Delivery />} />
-                      </Route>
+      <CartProvider>
+        <CartUIProvider>
+          <BrowserRouter>
+            <ScrollToTop />
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
+                <Route element={<PublicLayout />}>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/us" element={<Us />} />
+                  <Route path="/menu" element={<Menu />} />
+                  <Route path="/reservation" element={<Reservation />} />
+                  <Route path="/delivery" element={<Delivery />} />
+                  <Route element={<ProtectedRoute allowedRoles={["client", "employee"]} />}>
+                    <Route path="/account" element={<AccountPage />} />
+                  </Route>
+                </Route>
 
-                      {/* Rutas protegidas SIN Navbar ni Footer */}
-                      <Route element={<ProtectedRoutes allowedRoles={["employee"]} />}>
-                        <Route element={<ProtectedLayout />}>
-                          <Route path="/dashboard" element={<DashboardShell />}>
-                            <Route index element={<DashboardHome />} />
-                            <Route path="orders" element={<OrdersPage />} />
-                            <Route path="reservations" element={<ReservationsPage />} />
-                            <Route path="users" element={<UsersPage />} />
-                            <Route path="tables" element={<TablesPage />} />
-                          </Route>
-                        </Route>
-                      </Route>
-                    </Routes>
-                  </BrowserRouter>
-                </CartUIProvider>
-              </CartProvider>
-            </ReservationProvider>
-          </TableProvider>
-        </OrderProvider>
-      </UserProvider>
+                <Route element={<ProtectedRoute allowedRoles={["employee"]} />}>
+                  <Route path="/dashboard" element={<AdminLayout />}>
+                    <Route index element={<DashboardPage />} />
+                    <Route path="orders" element={<OrdersPage />} />
+                    <Route path="reservations" element={<ReservationsPage />} />
+                    <Route path="menu" element={<MenuManagementPage />} />
+                    <Route path="users" element={<UsersPage />} />
+                    <Route path="tables" element={<TablesPage />} />
+                    <Route path="whatsapp" element={<WhatsAppSettingsPage />} />
+                  </Route>
+                </Route>
+
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+        </CartUIProvider>
+      </CartProvider>
     </AuthProvider>
   );
 }

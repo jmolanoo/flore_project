@@ -1,95 +1,126 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { extractApiError } from "../api/client";
 import {
+  deleteReservationRequest,
   getReservationsRequest,
   updateReservationStatusRequest,
-  deleteReservationRequest,
-  createReservationRequest
-} from "../api/reservation";
+} from "../api/reservations.api";
 
-const ReservationContext = createContext();
-export const useReservations = () => useContext(ReservationContext);
+const ReservationContext = createContext(null);
 
-export function ReservationProvider({ children }) {
+export const useReservations = () => {
+  const context = useContext(ReservationContext);
+  if (!context) throw new Error("useReservations must be used within a ReservationProvider");
+  return context;
+};
+
+const DEFAULT_PAGINATION = { total: 0, page: 1, limit: 8, totalPages: 1 };
+
+export const ReservationProvider = ({ children }) => {
   const [reservations, setReservations] = useState([]);
+  const [pagination, setPagination] = useState(DEFAULT_PAGINATION);
+  const [filters, setFilters] = useState({
+    estado: "all",
+    search: "",
+    date: "",
+    page: 1,
+    limit: 8,
+  });
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const loadReservations = async () => {
+  const loadReservations = useCallback(async (customFilters) => {
+    const activeFilters = customFilters || filters;
     try {
       setLoading(true);
-      const res = await getReservationsRequest();
-      setReservations(res.data);
+      setError(null);
+      const params = { ...activeFilters };
+      if (!params.date) delete params.date;
+      const res = await getReservationsRequest(params);
+      if (Array.isArray(res.data)) {
+        setReservations(res.data);
+        setPagination({
+          total: res.data.length,
+          page: 1,
+          limit: res.data.length || 8,
+          totalPages: 1,
+        });
+      } else {
+        setReservations(res.data.items || []);
+        setPagination(res.data.pagination || DEFAULT_PAGINATION);
+      }
     } catch (err) {
-      console.error(err);
-      setError("Error al cargar reservas");
+      setError(extractApiError(err, "Error al cargar reservas"));
     } finally {
       setLoading(false);
     }
-  };
+  }, [filters]);
 
-  const updateReservationStatus = async (id, estado) => {
+  const updateFilters = useCallback((patch) => {
+    setFilters((prev) => ({
+      ...prev,
+      ...patch,
+      page: Object.hasOwn(patch, "page") ? patch.page : 1,
+    }));
+  }, []);
+
+  const updateReservationStatus = useCallback(async (id, estado) => {
     try {
       setActionLoading(true);
-      const res = await updateReservationStatusRequest(id, { estado });
-
-
-      setReservations(prev =>
-        prev.map(r => (r._id === id ? res.data : r))
-      );
-
-      return { success: true };
+      const res = await updateReservationStatusRequest(id, estado);
+      setReservations((prev) => prev.map((r) => (r._id === id ? res.data : r)));
+      return { success: true, data: res.data };
     } catch (err) {
-      console.error(err);
-      return { success: false, error: err.response?.data?.message };
+      return { success: false, error: extractApiError(err, "Error actualizando reserva") };
     } finally {
       setActionLoading(false);
     }
-  };
+  }, []);
 
-  const cancelReservation = async (id) => {
+  const cancelReservation = useCallback(async (id) => {
     try {
       setActionLoading(true);
       await deleteReservationRequest(id);
-      setReservations(prev => prev.filter(r => r._id !== id));
+      setReservations((prev) => prev.filter((r) => r._id !== id));
       return { success: true };
     } catch (err) {
-      console.error(err);
-      return { success: false, error: err.response?.data?.message };
+      return { success: false, error: extractApiError(err, "Error eliminando reserva") };
     } finally {
       setActionLoading(false);
     }
-  };
-
-  const createReservation = async (reservationData) => {
-    try {
-      setActionLoading(true);
-      const res = await createReservationRequest(reservationData);
-      setReservations(prev => [...prev, res.data]);
-      return { success: true };
-    } catch (err) {
-      console.error(err);
-      return { success: false, error: err.response?.data?.message };
-    } finally {
-      setActionLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadReservations();
   }, []);
 
-  return (
-    <ReservationContext.Provider value={{
+  useEffect(() => {
+    loadReservations(filters);
+  }, [filters, loadReservations]);
+
+  const value = useMemo(
+    () => ({
       reservations,
+      pagination,
+      filters,
+      updateFilters,
       loading,
       actionLoading,
+      error,
+      loadReservations,
       updateReservationStatus,
       cancelReservation,
+    }),
+    [
+      reservations,
+      pagination,
+      filters,
+      updateFilters,
+      loading,
+      actionLoading,
+      error,
       loadReservations,
-      createReservation
-    }}>
-      {children}
-    </ReservationContext.Provider>
+      updateReservationStatus,
+      cancelReservation,
+    ]
   );
-}
+
+  return <ReservationContext.Provider value={value}>{children}</ReservationContext.Provider>;
+};

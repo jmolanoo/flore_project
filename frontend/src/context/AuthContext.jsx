@@ -1,8 +1,14 @@
-import { createContext, useState, useContext, useEffect } from "react";
-import { loginRequest, registerRequest, verifyTokenRequest, logoutRequest } from "../api/auth";
-import Cookies from "js-cookie";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  loginRequest,
+  logoutRequest,
+  registerRequest,
+  updateProfileRequest,
+  verifyTokenRequest,
+} from "../api/auth.api";
+import { extractApiError } from "../api/client";
 
-export const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -17,95 +23,122 @@ export const AuthProvider = ({ children }) => {
   const [registerErrors, setRegisterErrors] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const signup = async (data) => {
+  const signup = useCallback(async (payload) => {
     try {
-      const res = await registerRequest(data);
+      const res = await registerRequest(payload);
       setUser(res.data);
       setIsAuthenticated(true);
       setRegisterErrors([]);
+      return { success: true, user: res.data };
     } catch (error) {
-      const msg = error.response?.data?.message || "Error al registrarse";
-      setRegisterErrors([msg]);
+      const message = extractApiError(error, "Error al registrarse");
+      setRegisterErrors([message]);
+      return { success: false, error: message };
     }
-  };
+  }, []);
 
-  const login = async (userData) => {
+  const login = useCallback(async (credentials) => {
     try {
-      const res = await loginRequest(userData);
+      const res = await loginRequest(credentials);
       setUser(res.data);
       setIsAuthenticated(true);
       setLoginErrors([]);
-      console.log("AuthContext login — user:", res.data);
-    } catch (err) {
-      console.error("login err:", err);
-      const payload = err.response?.data;
-      // Maneja arrays / strings
-      if (Array.isArray(payload)) setLoginErrors(payload);
-      else setLoginErrors([payload?.message || "Error al iniciar sesión"]);
+      return { success: true, user: res.data };
+    } catch (error) {
+      const message = extractApiError(error, "Error al iniciar sesión");
+      setLoginErrors([message]);
+      return { success: false, error: message };
     }
-  };
+  }, []);
 
-  const logout = async () => {
+  const updateProfile = useCallback(async (profileData) => {
+    try {
+      const res = await updateProfileRequest(profileData);
+      setUser(res.data);
+      return { success: true, user: res.data };
+    } catch (error) {
+      return {
+        success: false,
+        error: extractApiError(error, "No se pudo actualizar el perfil"),
+      };
+    }
+  }, []);
+
+  const logout = useCallback(async () => {
     try {
       await logoutRequest();
-    } catch (err) {
-      console.log("Error al cerrar sesión:", err);
+    } catch {
+      // Clear local auth state even if the cookie expired server-side
+    } finally {
+      setIsAuthenticated(false);
+      setUser(null);
     }
-    Cookies.remove("token");
-    setIsAuthenticated(false);
-    setUser(null);
-  };
+  }, []);
 
   useEffect(() => {
-    if (loginErrors.length > 0) {
-      const t = setTimeout(() => setLoginErrors([]), 5000);
-      return () => clearTimeout(t);
-    }
+    if (loginErrors.length === 0) return undefined;
+    const timer = setTimeout(() => setLoginErrors([]), 5000);
+    return () => clearTimeout(timer);
   }, [loginErrors]);
 
   useEffect(() => {
-    if (registerErrors.length > 0) {
-      const t = setTimeout(() => setRegisterErrors([]), 5000);
-      return () => clearTimeout(t);
-    }
+    if (registerErrors.length === 0) return undefined;
+    const timer = setTimeout(() => setRegisterErrors([]), 5000);
+    return () => clearTimeout(timer);
   }, [registerErrors]);
 
   useEffect(() => {
-    async function checkAuth() {
-      setLoading(true);
-      const token = Cookies.get("token");
-      if (!token) {
-        setIsAuthenticated(false);
-        setUser(null);
-        setLoading(false);
-        return;
-      }
+    let isMounted = true;
+
+    const checkAuth = async () => {
       try {
         const res = await verifyTokenRequest();
-        setUser(res.data);
-        setIsAuthenticated(true);
-      } catch (err) {
-        setIsAuthenticated(false);
-        setUser(null);
+        if (isMounted) {
+          setUser(res.data);
+          setIsAuthenticated(true);
+        }
+      } catch {
+        if (isMounted) {
+          setUser(null);
+          setIsAuthenticated(false);
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
-    }
+    };
+
     checkAuth();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
-  return (
-    <AuthContext.Provider value={{
+  const value = useMemo(
+    () => ({
       signup,
       login,
       logout,
+      updateProfile,
       user,
       isAuthenticated,
       loginErrors,
       registerErrors,
-      loading
-    }}>
-      {children}
-    </AuthContext.Provider>
+      loading,
+    }),
+    [
+      signup,
+      login,
+      logout,
+      updateProfile,
+      user,
+      isAuthenticated,
+      loginErrors,
+      registerErrors,
+      loading,
+    ]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

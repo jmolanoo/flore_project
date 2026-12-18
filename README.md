@@ -1,26 +1,46 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./docs/assets/banner-light.svg">
-  <img src="./docs/assets/banner-dark.svg" alt="Flore — Plataforma Web Full Stack de Restaurante" width="100%">
+  <img src="./docs/assets/banner-dark.svg" alt="Floré — Plataforma Web Full Stack de Restaurante" width="100%">
 </picture>
 
 <p align="left">
   <img src="https://img.shields.io/badge/React-19-1E3A8A?style=flat-square" alt="React 19"/>
   <img src="https://img.shields.io/badge/Node.js-Express_4-0F766E?style=flat-square" alt="Node.js Express"/>
-  <img src="https://img.shields.io/badge/Database-MongoDB-0EA5E9?style=flat-square" alt="MongoDB"/>
+  <img src="https://img.shields.io/badge/Database-MongoDB_7-0EA5E9?style=flat-square" alt="MongoDB 7"/>
   <img src="https://img.shields.io/badge/Auth_%26_Validation-JWT_%2B_Zod-0F172A?style=flat-square" alt="JWT + Zod"/>
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square" alt="Docker Compose"/>
+  <img src="https://img.shields.io/badge/OpenAPI-3.0.3-16A34A?style=flat-square" alt="OpenAPI 3.0.3"/>
 </p>
 
-> **Plataforma web full-stack bilingüe (ES/EN)** para restaurante con menú dinámico, carrito persistente para domicilios, sistema de reserva de mesas y panel administrativo respaldado por API REST validada con **Zod** y autenticada con **JWT en cookies**.
+> **Plataforma web full-stack bilingüe (`ES`/`EN`)** para restaurante con catálogo administrable en MongoDB, carrito persistente con miniaturas, cálculo de precios en servidor, reservas inteligentes de 2 pasos, portal de cliente (`/account`), confirmación directa de pedidos por **WhatsApp Web** con plantilla personalizable, analítica y eventos en tiempo real (**SSE**), orquestada con **Docker Compose**.
 
 ---
 
-## Alcance Funcional y Métricas Verificadas
+## Demo en Acción
 
-- **Autoría:** Proyecto colaborativo en equipo de 3 personas con dominio integral de frontend y backend.
-- **Superficie Frontend (`React 19 + Vite + Tailwind CSS 4 + DaisyUI 5`):** `5` vistas públicas (`Home`, `Menu`, `Delivery`, `Reservation`, `Us`), `7` Context Providers (`Auth`, `Cart`, `CartUI`, `Order`, `Reservation`, `Table`, `User`), `6` módulos cliente Axios y dashboard administrativo con `14` componentes especializados (`OrderStats`, `OrderTable`, modales CRUD).
-- **Superficie Backend (`Node.js ESM + Express 4 + Mongoose`):** `5` archivos de rutas (`/api/*`), `5` controladores, `4` modelos Mongoose (`User`, `Order`, `Table`, `Reservation`), `4` esquemas de validación estricta `Zod` y `2` middlewares (`validateToken`, `validate.middleware`).
-- **Repositorios de datos desacoplados:** [jmolanoo/flore-menu](https://github.com/jmolanoo/flore-menu) y [jmolanoo/flore-menu-images](https://github.com/jmolanoo/flore-menu-images).
+![Floré Brunch — Demo Completo](./docs/assets/demo.gif)
+
+---
+
+## Capacidades Clave
+
+### Tienda Pública (`ES` / `EN`)
+- **Catálogo Dinámico y Selector de Cantidad:** búsqueda en tiempo real, filtro por categorías, stepper `- / +` en cada tarjeta y notificaciones tipo toast al agregar platos.
+- **Carrito Persistente (`localStorage`):** miniaturas de producto, ajuste de cantidades, subtotales, modal de confirmación validado con **WhatsApp** y dirección, y autocompletado automático para usuarios registrados.
+- **Reservas Inteligentes (2 pasos):** consulta mesas libres en tiempo real (`GET /api/tables/available`) según fecha, hora, capacidad (`guestCount`) y zona, con código de confirmación (`RSV-*`).
+- **Portal del Cliente (`/account`):** historial de **Mis Pedidos** (con botón *Repetir pedido*), gestión de **Mis Reservas** (cancelación directa) y pestaña **Mis Datos** para actualizar WhatsApp y dirección.
+
+### Panel Administrativo (`/dashboard`)
+- **Confirmación Directa en WhatsApp Web:** botón en cada fila de pedido y en el detalle para abrir `web.whatsapp.com/send` directamente en el chat del cliente con el mensaje prearmado.
+- **Editor de Plantilla WhatsApp (`/dashboard/whatsapp`):** personalización libre para festividades o eventos insertando variables dinámicas (`{{nombre}}`, `{{pedido}}`, `{{detalle}}`, `{{total}}`, `{{direccion}}`, `{{notas}}`, `{{whatsapp}}`) con **vista previa en vivo**.
+- **Analítica Operativa y Tiempo Real (SSE):** KPIs de ventas del día, ticket promedio, reservas de hoy, gráfica de ingresos de los últimos 7 días, Top 5 platos más vendidos y alertas en vivo vía `/api/events`.
+- **Gestión Integral:** CRUD de menú (`/dashboard/menu` con toggle Disponible/Agotado), mesas (`/dashboard/tables`), reservas (`/dashboard/reservations`) y usuarios (`/dashboard/users`), con búsqueda, filtros y paginación server-side.
+
+### Seguridad, Calidad y Observabilidad
+- **Hardening HTTP y Rate Limiting:** `helmet`, `express-rate-limit`, cabeceras de seguridad en Nginx y validación *fail-fast* de `TOKEN_SECRET` en producción.
+- **Integridad Financiera y Dominio:** los precios y totales se recalculan en el servidor consultando `Dish` en MongoDB; protección anti-lockout del último administrador; bloqueo de reservas pasadas o fuera de horario y de eliminación de mesas con reservas activas.
+- **Logging y Documentación:** logging estructurado JSON con `pino` + `pino-http` (`x-request-id`) y documentación interactiva **Swagger / OpenAPI 3.0.3** en `/api/docs`.
 
 ---
 
@@ -28,46 +48,16 @@
 
 ```mermaid
 flowchart LR
-  UI["React 19 + Tailwind 4 + i18next (ES/EN)"] --> Ctx["7 Context Providers + Axios"]
-  UI --> MenuRepo["Repos Estáticos (flore-menu / images)"]
-  Ctx --> Routes["Express 4 Routes (5 Módulos)"]
-  Routes --> MW["Middlewares (validateToken JWT + Zod Schema)"]
-  MW --> Ctrl["5 Controladores"]
-  Ctrl --> Models["4 Modelos Mongoose"]
-  Models --> Mongo[("MongoDB")]
+  Browser["Navegador Web"] --> Nginx["Nginx (:8080) + Security Headers"]
+  Nginx -->|"/api/events (SSE)"| API["Express 4 API (:3000)"]
+  Nginx -->|"/api/*"| API
+  Nginx -->|"/*"| React["React 19 + Tailwind 4 + i18next"]
+  API --> MW["Helmet + RateLimit + Pino + JWT Auth + Zod"]
+  MW --> Ctrl["Controllers (HTTP)"]
+  Ctrl --> Svc["Services (Lógica + EventBus)"]
+  Svc --> Models["Mongoose (User, Dish, Order, Table, Reservation, Setting)"]
+  Models --> Mongo[("MongoDB 7")]
 ```
-
-### Flujo de Operación Protegida (JWT Cookie + Validación Zod)
-
-```mermaid
-sequenceDiagram
-  autonumber
-  actor U as Usuario / Admin
-  participant FE as React + Axios
-  participant VT as validateToken (JWT)
-  participant ZV as validate.middleware (Zod)
-  participant C as Controller
-  participant DB as MongoDB
-
-  U->>FE: Envía pedido o reserva (React Hook Form)
-  FE->>VT: Request API con cookie HTTP JWT
-  VT-->>FE: 401 si token ausente o inválido
-  VT->>ZV: Payload JSON pasa a validación de esquema
-  ZV-->>FE: 400 con errores tipados si esquema falla
-  ZV->>C: Request validado + userId verificado
-  C->>DB: Persiste documento Mongoose
-  DB-->>FE: 201 / 200 JSON actualizado
-```
-
----
-
-## Decisiones de Ingeniería y Trade-offs
-
-| Decisión Técnica | Alternativa Descartada | Justificación | Trade-off Asumido |
-| :--- | :--- | :--- | :--- |
-| **Validación declarativa con `Zod` en middleware** | Validaciones manuales dentro de cada controlador | Separa reglas de contrato HTTP de la lógica de negocio y unifica respuestas de error | Requiere mantener sincronizados los esquemas frontend/backend |
-| **JWT en cookies HTTP + `bcrypt`** | Tokens en `localStorage` | Mitiga exposición de tokens frente a XSS básico en el cliente | Exige configuración explícita de `CORS` (`credentials: true`) entre puertos dev |
-| **Catálogo desacoplado en repos estáticos (`flore-menu`)** | CRUD completo de platos en MongoDB | Permite actualizar menú e imágenes sin migrar base de datos ni redeploy del backend | Gestión de cambios del menú requiere commits en el repo auxiliar |
 
 ---
 
@@ -75,56 +65,78 @@ sequenceDiagram
 
 ```text
 flore_project/
+├── docker-compose.yml
+├── .env.example
+├── docs/assets/
+│   ├── banner-dark.svg
+│   ├── banner-light.svg
+│   └── demo.gif
 ├── backend/
-│   ├── .env.example
-│   ├── package.json
+│   ├── Dockerfile
+│   ├── vitest.config.js
+│   ├── tests/             # auth, orders, reservations, settings, users (Supertest + Vitest)
 │   └── src/
-│       ├── config/        # Conexión MongoDB
-│       ├── controllers/   # auth, orders, reservations, tables, users
-│       ├── libs/          # Generación de JWT
-│       ├── middlewares/   # validateToken.js, validate.middleware.js
-│       ├── models/        # User, Order, Table, Reservation
-│       ├── routes/        # 5 módulos /api/*
-│       └── schemas/       # 4 validadores Zod
+│       ├── app.js
+│       ├── index.js
+│       ├── config/        # env, database, defaultMenu, seed
+│       ├── constants/     # roles, orderStatus, reservationStatus, tableZones, whatsappTemplate
+│       ├── controllers/   # Capa HTTP delgada
+│       ├── docs/          # Especificación OpenAPI 3.0.3
+│       ├── errors/        # AppError
+│       ├── middlewares/   # auth, rateLimit, validate, errorHandler
+│       ├── models/        # User, Dish, Order, Table, Reservation, Setting
+│       ├── routes/        # /api/* + /api/health + /api/events
+│       ├── schemas/       # Validadores Zod compartidos
+│       ├── services/      # Lógica de negocio
+│       └── utils/         # asyncHandler, jwt, cookie, time, pagination, eventBus, logger
 └── frontend/
+    ├── Dockerfile         # Multi-stage (lint + vitest + vite build -> nginx)
+    ├── nginx.conf
     ├── public/locales/    # Traducciones ES / EN (i18next)
     └── src/
-        ├── api/           # 6 clientes Axios
-        ├── components/    # Componentes store y 14 componentes admin
-        ├── context/       # 7 Context Providers
-        └── pages/         # 5 vistas públicas + Dashboard admin
+        ├── __tests__/     # Vitest + Testing Library
+        ├── api/           # Cliente Axios + *.api.js
+        ├── assets/        # Imágenes WebP optimizadas y estilos
+        ├── components/    # common/, store/, admin/
+        ├── config/        # env, i18n
+        ├── constants/     # adminNav, orderStatus, reservationStatus, tableZones
+        ├── context/       # Auth, Cart, CartUI + contextos scoped de Admin
+        ├── hooks/         # store/ y admin/ (SSE)
+        ├── layouts/       # PublicLayout, AdminLayout
+        ├── pages/         # store/ (incl. AccountPage) y admin/
+        ├── routes/        # ProtectedRoute
+        └── utils/         # format, validators, whatsapp
 ```
 
 ---
 
-## Quickstart Local
+## Quickstart con Docker (Recomendado)
 
-### 1. Requisitos previos
-- Node.js 18+ y npm
-- MongoDB local o MongoDB Atlas
+```bash
+docker compose up --build -d
+```
 
-### 2. Backend
+- **Aplicación Web:** `http://localhost:8080`
+- **API Swagger / OpenAPI:** `http://localhost:8080/api/docs`
+- **API Healthcheck:** `http://localhost:8080/api/health`
+
+### Datos de Ejemplo (Seed Automático)
+Al iniciar con `SEED_DEFAULT_DATA=true` (habilitado por defecto en [docker-compose.yml](./docker-compose.yml)), el backend puebla automáticamente si las colecciones están vacías:
+- **Administrador:** `admin@flore.com` / `admin123`
+- **5 clientes de ejemplo** (ej. `camila@ejemplo.com` / `cliente123`), **6 mesas**, **21 platos** del menú Floré, **10 pedidos** distribuidos en los últimos días y **7 reservas**.
+
+---
+
+## Pruebas
+
+### Backend (`Vitest` + `Supertest`)
 ```bash
 cd backend
-cp .env.example .env
-# Configurar MONGODB_URI, TOKEN_SECRET, FRONTEND_URL y PORT
-npm install
-npm run dev
+npm test
 ```
-Servidor API en `http://localhost:3000`.
 
-### 3. Frontend
+### Frontend (`ESLint` + `Vitest` + `Testing Library` + `Vite Build`)
 ```bash
 cd frontend
-npm install
-npm run dev
+npm run lint && npm test && npm run build
 ```
-Aplicación web en `http://localhost:5173`.
-
----
-
-## Limitaciones Conocidas y Roadmap
-
-- Incorporar pruebas automatizadas de endpoints (`Supertest` + `Vitest`/`Jest`) y de flujos clave en frontend.
-- Parametrizar `VITE_API_URL` mediante `.env` en frontend para despliegues multi-entorno.
-- Añadir `Dockerfile` y `docker-compose.yml` para orquestar backend, frontend y MongoDB en un solo comando.

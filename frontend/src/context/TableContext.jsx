@@ -1,81 +1,88 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { extractApiError } from "../api/client";
 import {
-  getTablesRequest,
   createTableRequest,
+  deleteTableRequest,
+  getTablesRequest,
   updateTableRequest,
-  deleteTableRequest
-} from "../api/table";
+} from "../api/tables.api";
 
-const TableContext = createContext();
-export const useTables = () => useContext(TableContext);
+const TableContext = createContext(null);
 
-export function TableProvider({ children }) {
+export const useTables = () => {
+  const context = useContext(TableContext);
+  if (!context) throw new Error("useTables must be used within a TableProvider");
+  return context;
+};
+
+export const TableProvider = ({ children }) => {
   const [tables, setTables] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const loadTables = async () => {
+  const loadTables = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const res = await getTablesRequest();
       setTables(res.data);
     } catch (err) {
-      console.error(err);
-      setError(err.response?.data?.message || "Error al cargar mesas");
+      setError(extractApiError(err, "Error al cargar mesas"));
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const createTable = async (payload) => {
+  const createTable = useCallback(async (payload) => {
     try {
       setActionLoading(true);
       const res = await createTableRequest(payload);
-      setTables(prev => [res.data, ...prev].sort((a,b)=>a.number - b.number));
+      setTables((prev) => [...prev, res.data].sort((a, b) => a.number - b.number));
       return { success: true, data: res.data };
     } catch (err) {
-      console.error(err);
-      return { success: false, error: err.response?.data?.message || err.message };
+      return { success: false, error: extractApiError(err, "Error creando mesa") };
     } finally {
       setActionLoading(false);
     }
-  };
+  }, []);
 
-  const updateTable = async (id, payload) => {
+  const updateTable = useCallback(async (id, payload) => {
     try {
       setActionLoading(true);
       const res = await updateTableRequest(id, payload);
-      setTables(prev => prev.map(t => (t._id === id ? res.data : t)).sort((a,b)=>a.number - b.number));
+      setTables((prev) =>
+        prev
+          .map((table) => (table._id === id ? res.data : table))
+          .sort((a, b) => a.number - b.number)
+      );
       return { success: true, data: res.data };
     } catch (err) {
-      console.error(err);
-      return { success: false, error: err.response?.data?.message || err.message };
+      return { success: false, error: extractApiError(err, "Error actualizando mesa") };
     } finally {
       setActionLoading(false);
     }
-  };
+  }, []);
 
-  const deleteTable = async (id) => {
+  const deleteTable = useCallback(async (id) => {
     try {
       setActionLoading(true);
       await deleteTableRequest(id);
-      setTables(prev => prev.filter(t => t._id !== id));
+      setTables((prev) => prev.filter((table) => table._id !== id));
       return { success: true };
     } catch (err) {
-      console.error(err);
-      return { success: false, error: err.response?.data?.message || err.message };
+      return { success: false, error: extractApiError(err, "Error eliminando mesa") };
     } finally {
       setActionLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadTables();
-  }, []);
+  }, [loadTables]);
 
-  return (
-    <TableContext.Provider value={{
+  const value = useMemo(
+    () => ({
       tables,
       loading,
       error,
@@ -83,9 +90,10 @@ export function TableProvider({ children }) {
       loadTables,
       createTable,
       updateTable,
-      deleteTable
-    }}>
-      {children}
-    </TableContext.Provider>
+      deleteTable,
+    }),
+    [tables, loading, error, actionLoading, loadTables, createTable, updateTable, deleteTable]
   );
-}
+
+  return <TableContext.Provider value={value}>{children}</TableContext.Provider>;
+};

@@ -1,37 +1,36 @@
 import "dotenv/config";
-import express from "express";
-import cors from "cors";
-import cookieParser from "cookie-parser";
-import authRoutes from "./routes/auth.routes.js";
-import userRoutes from "./routes/user.routes.js";
-import orderRoutes from "./routes/order.routes.js";
-import tableRoutes from "./routes/table.routes.js";
-import reservationRoutes from "./routes/reservation.routes.js";
-import databaseConnection from "./config/database.js";
-import morgan from "morgan";
+import app from "./app.js";
+import { env } from "./config/env.js";
+import { connectDatabase, disconnectDatabase } from "./config/database.js";
+import { seedDatabase } from "./config/seed.js";
+import { logger } from "./utils/logger.js";
 
-const app = express();
-databaseConnection();
+const bootstrap = async () => {
+  try {
+    await connectDatabase();
 
-app.use(cors({
-  origin: process.env.FRONTEND_URL || "http://localhost:5173",
-  credentials: true
-}));
+    if (env.seedDefaultData) {
+      await seedDatabase();
+    }
 
-app.use(morgan("dev"));
-app.use(express.json());
-app.use(cookieParser());
+    const server = app.listen(env.port, () => {
+      logger.info({ port: env.port }, `Server running on http://localhost:${env.port}`);
+    });
 
-app.use("/api/auth", authRoutes);
-app.use("/api/users", userRoutes);
-app.use("/api/orders", orderRoutes);
-app.use("/api/tables", tableRoutes);
-app.use("/api/reservations", reservationRoutes);
+    const shutdown = async (signal) => {
+      logger.info({ signal }, "Closing HTTP server and database connection");
+      server.close(async () => {
+        await disconnectDatabase();
+        process.exit(0);
+      });
+    };
 
-const PORT = process.env.PORT || 3000;
+    process.on("SIGINT", () => shutdown("SIGINT"));
+    process.on("SIGTERM", () => shutdown("SIGTERM"));
+  } catch (error) {
+    logger.fatal({ err: error }, "Fatal startup error");
+    process.exit(1);
+  }
+};
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
-
-export default app;
+bootstrap();

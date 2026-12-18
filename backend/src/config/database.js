@@ -1,13 +1,20 @@
 import mongoose from "mongoose";
+import { env } from "./env.js";
+import { logger } from "../utils/logger.js";
 
-const conectarDB = async () => {
-    try {
-        await mongoose.connect(process.env.MONGODB_URI || "mongodb://localhost:27017/miapp");
-       
-        console.log("DB is connected");
-    } catch (error) {
-        console.log(error);
-    }
+/**
+ * Establishes connection to MongoDB using the configured URI.
+ */
+export const connectDatabase = async () => {
+  await mongoose.connect(env.mongodbUri);
+  logger.info("Database connected");
 };
 
-export default conectarDB;
+/**
+ * Gracefully closes the active MongoDB connection.
+ */
+export const disconnectDatabase = async () => {
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
+  }
+};

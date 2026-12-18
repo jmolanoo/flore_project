@@ -1,56 +1,26 @@
-import User from "../models/user.model.js";
+import * as userService from "../services/user.service.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
-export const getUsers = async (req, res) => {
-  try {
-    const users = await User.find().select("-password");
-    res.json(users);
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching users" });
-  }
-};
+export const getUsers = asyncHandler(async (req, res) => {
+  const result = await userService.listUsers(req.query);
+  res.json(result);
+});
 
-export const getUsersByRole = async (req, res) => {
-  try {
-    const { role } = req.params;
-    const users = await User.find({ role }).select("-password");
-    res.json(users);
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching users by role" });
-  }
-};
+export const getUsersByRole = asyncHandler(async (req, res) => {
+  const users = await userService.listUsersByRole(req.params.role);
+  res.json(users);
+});
 
-export const updateUser = async (req, res) => {
-  try {
-    const { id } = req.params;
-    
-    const updatedUser = await User.findByIdAndUpdate(
-      id,
-      req.body,
-      { new: true }
-    ).select("-password");
+export const updateUser = asyncHandler(async (req, res) => {
+  const updatedUser = await userService.updateUserById(
+    req.params.id,
+    req.body,
+    req.user?.id
+  );
+  res.json(updatedUser);
+});
 
-    if (!updatedUser)
-      return res.status(404).json({ message: "User not found" });
-
-    res.json(updatedUser);
-
-  } catch (error) {
-    res.status(500).json({ message: "Error updating user" });
-  }
-};
-
-export const deleteUser = async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    const deletedUser = await User.findByIdAndDelete(id);
-
-    if (!deletedUser)
-      return res.status(404).json({ message: "User not found" });
-
-    res.json({ message: "User deleted successfully" });
-
-  } catch (error) {
-    res.status(500).json({ message: "Error deleting user" });
-  }
-};
+export const deleteUser = asyncHandler(async (req, res) => {
+  await userService.deleteUserById(req.params.id, req.user?.id);
+  res.json({ message: "Usuario eliminado correctamente" });
+});

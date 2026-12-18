@@ -1,13 +1,98 @@
 {
-
   "navbar": {
     "home": "Inicio",
     "us": "Nosotros",
     "menu": "Menú",
     "reservation": "Reservas",
-    "delivery": "Domicilios"
+    "delivery": "Domicilios",
+    "account": "Mi cuenta",
+    "panel": "Panel",
+    "logout": "Salir",
+    "login": "Iniciar sesión",
+    "openCart": "Abrir carrito",
+    "openMenu": "Abrir menú"
   },
-
+  "auth": {
+    "loginTitle": "Iniciar sesión",
+    "loginSubtitle": "Accede a tu cuenta para agilizar tus pedidos y reservas",
+    "registerTitle": "Crear cuenta",
+    "registerSubtitle": "Guarda tu WhatsApp y dirección para futuros pedidos",
+    "username": "Nombre completo",
+    "email": "Correo electrónico",
+    "whatsappOptional": "WhatsApp (opcional)",
+    "whatsappHint": "Para confirmar tus pedidos y reservas por WhatsApp",
+    "addressOptional": "Dirección de entrega (opcional)",
+    "password": "Contraseña",
+    "passwordHint": "Mínimo 6 caracteres, incluyendo al menos una letra y un número",
+    "confirmPassword": "Confirmar contraseña",
+    "enter": "Entrar",
+    "entering": "Ingresando...",
+    "register": "Registrarse",
+    "registering": "Creando cuenta...",
+    "noAccount": "¿No tienes cuenta?",
+    "registerHere": "Regístrate aquí",
+    "hasAccount": "¿Ya tienes cuenta?",
+    "loginHere": "Inicia sesión aquí",
+    "errors": {
+      "emailRequired": "El correo electrónico es obligatorio",
+      "emailInvalid": "Ingresa un correo electrónico válido",
+      "passwordRequired": "La contraseña es obligatoria",
+      "passwordMin": "Mínimo 6 caracteres",
+      "passwordStrong": "Debe tener al menos 6 caracteres, una letra y un número",
+      "confirmPasswordRequired": "Confirma tu contraseña",
+      "passwordsMismatch": "Las contraseñas no coinciden",
+      "usernameMin": "El nombre debe tener al menos 3 caracteres",
+      "whatsappInvalid": "Ingresa un número de WhatsApp válido (10 a 15 dígitos)",
+      "addressInvalid": "La dirección debe tener al menos 6 caracteres"
+    }
+  },
+  "cart": {
+    "title": "Carrito",
+    "empty": "Tu carrito está vacío.",
+    "each": "c/u",
+    "remove": "Eliminar",
+    "total": "Total",
+    "checkout": "Ordenar",
+    "clear": "Vaciar carrito",
+    "addedToast": "agregado al carrito"
+  },
+  "menuPage": {
+    "searchPlaceholder": "Buscar plato o ingrediente...",
+    "allCategories": "Todos",
+    "emptySearch": "No encontramos platos que coincidan con tu búsqueda.",
+    "clearFilters": "Limpiar filtros",
+    "loadError": "No se pudo cargar el menú.",
+    "addToCart": "Agregar",
+    "inCart": "En carrito"
+  },
+  "account": {
+    "title": "Mi Cuenta",
+    "welcome": "Hola,",
+    "ordersTab": "Mis Pedidos",
+    "reservationsTab": "Mis Reservas",
+    "profileTab": "Mis Datos",
+    "noOrders": "Aún no has realizado pedidos.",
+    "noReservations": "Aún no tienes reservas registradas.",
+    "orderNumber": "Pedido",
+    "repeatOrder": "Repetir pedido",
+    "repeatedToast": "Platos agregados al carrito",
+    "confirmationCode": "Código",
+    "table": "Mesa",
+    "guests": "Personas",
+    "cancelReservation": "Cancelar reserva",
+    "cancelConfirmTitle": "¿Cancelar esta reserva?",
+    "cancelConfirmText": "Tu mesa quedará libre para otros clientes.",
+    "cancelSuccess": "Reserva cancelada correctamente",
+    "profileTitle": "Datos de entrega y contacto",
+    "profileSubtitle": "Estos datos se completarán automáticamente cada vez que hagas un pedido o reserva.",
+    "nameLabel": "Nombre completo",
+    "whatsappLabel": "WhatsApp",
+    "whatsappHint": "Usaremos tu WhatsApp para confirmar tus pedidos y coordinar el medio de pago.",
+    "addressLabel": "Dirección de entrega",
+    "saveProfile": "Guardar datos",
+    "savingProfile": "Guardando...",
+    "profileSaved": "Tus datos han sido guardados"
+  },
   "carousel": {
     "slide1": {
       "title": "¿Listo para empezar tu día con un desayuno inolvidable?",
@@ -25,7 +110,6 @@
       "button": "Explora nuestro menú →"
     }
   },
-
   "chooseUs": {
     "title": "¿Por qué elegirnos?",
     "cards": [
@@ -43,23 +127,20 @@
       }
     ]
   },
-
   "outStanding": {
     "title": "Menú destacado",
     "description": "Te invitamos a descubrir un menú que celebra la frescura, la creatividad y el sabor."
   },
-
   "findUs": {
     "title": "Encuéntranos en Neiva",
     "description": "Te invitamos a conocer Floré el destino predilecto para los amantes del brunch en Neiva. Nuestras puertas están abiertas para recibirte y crear juntos momentos inolvidables mientras disfrutas de nuestra distinguida propuesta culinaria."
   },
-
   "footer": {
     "findUs": {
       "title": "Encuéntranos",
       "address": "Dirección: Calle 123 # 45-67",
       "city": "Neiva, Huila",
-      "phone": "Teléfono: 123-456-7890",
+      "phone": "WhatsApp: 123-456-7890",
       "email": "Email: flore@contacto.com"
     },
     "quickLinks": {
@@ -74,24 +155,19 @@
       "title": "Social"
     }
   },
-
   "usHeaderDescription": {
     "description": "Un rincón de sabor y calidez en el corazón de Neiva"
   },
-
   "reservationHeaderDescription": {
     "description": "Reserva tu lugar en la casa del sabor"
   },
-
   "deliveryHeaderDescription": {
     "description": "¡Haz tu pedido y recibe Floré en casa!"
   },
-
   "ourHistory": {
     "title": "Nuestra historia",
     "description": "Floré nació de una conversación entre amigas, de esas que empiezan con un café y terminan con una gran idea: crear un lugar donde el brunch no sea solo una comida, sino una experiencia. Inspiradas por la frescura de los ingredientes locales y el amor por la gastronomía, decidimos abrir un espacio que mezclara lo mejor del desayuno y el almuerzo, con ese toque dulce y salado que tanto nos gusta.\nEn el corazón de Neiva, abrimos las puertas de este rincón que hoy muchos llaman su lugar favorito para empezar el día con sabor, alegría y calidez."
   },
-  
   "aboutUs": {
     "mission": {
       "title": "Misión",
@@ -107,26 +183,69 @@
     }
   },
   "reserveTable": {
-  "title": "¡Tu mesa te espera!",
-  "description": "Disfruta una experencia única. Reserva ahora y prepárate para momentos inolvidables",
-  "button": "Reservar ahora",
+    "title": "¡Tu mesa te espera!",
+    "description": "Disfruta una experiencia única. Consulta disponibilidad en tiempo real y asegura tu lugar.",
+    "button": "Reservar ahora",
     "modal": {
-      "confirm": "Confirmar tu reserva"
+      "subtitle": "Consulta mesas disponibles y confirma en minutos",
+      "step1Title": "1. Elige fecha, hora y personas",
+      "step2Title": "2. Selecciona mesa y confirma tus datos",
+      "clientName": "Nombre completo",
+      "clientPlaceholder": "Tu nombre",
+      "whatsapp": "WhatsApp",
+      "whatsappHint": "Para confirmar tu reserva por WhatsApp",
+      "email": "Correo electrónico (opcional)",
+      "guests": "Personas",
+      "zone": "Zona",
+      "allZones": "Todas las zonas",
+      "date": "Fecha",
+      "time": "Hora de inicio (duración 90 min)",
+      "table": "Mesas disponibles",
+      "selectTable": "Selecciona una mesa disponible",
+      "checkingAvailability": "Consultando mesas disponibles...",
+      "noTablesAvailable": "No hay mesas disponibles para ese horario y capacidad. Prueba otra hora o zona.",
+      "confirm": "Confirmar reserva",
+      "submitting": "Reservando...",
+      "cancel": "Cancelar",
+      "warningTitle": "Revisa los campos",
+      "warningText": "Por favor corrige los campos marcados antes de continuar.",
+      "successTitle": "¡Reserva realizada!",
+      "successText": "Tu mesa ha sido reservada exitosamente.",
+      "codeLabel": "Código de confirmación",
+      "errorTitle": "Error al crear la reserva",
+      "errors": {
+        "nameMin": "Ingresa tu nombre completo (mínimo 3 caracteres)",
+        "whatsappRequired": "Ingresa un número de WhatsApp válido (10 a 15 dígitos)",
+        "emailInvalid": "Ingresa un correo electrónico válido",
+        "tableRequired": "Selecciona una mesa disponible"
+      }
     }
   },
   "orderNow": {
+    "title": "Domicilios",
+    "description": "Realiza tus pedidos de forma fácil y rápida a través de nuestra plataforma. Haz clic en el botón, explora el menú y disfruta tu brunch en casa.",
+    "button": "Ordenar ahora",
     "modal": {
-      "title": "Ordenar ahora",
-      "name": "Nombre",
-      "address": "Dirección",
-      "phone": "Teléfono",
-      "details": "Detalles del pedido",
+      "title": "Confirmar Pedido",
+      "subtitle": "Te contactaremos por WhatsApp para confirmar tu orden y medio de pago",
+      "name": "Nombre completo",
+      "address": "Dirección de entrega",
+      "whatsapp": "WhatsApp",
+      "whatsappHint": "Para confirmar el pedido y coordinar el medio de pago",
+      "details": "Notas / detalles adicionales (opcional)",
+      "saveProfileCheckbox": "Guardar estos datos en mi perfil para próximos pedidos",
       "cancel": "Cancelar",
-      "confirm": "Ordenar",
-      "error": "Por favor, completa todos los campos requeridos.",
+      "confirm": "Confirmar pedido",
+      "sending": "Enviando...",
+      "error": "Por favor corrige los campos marcados en el formulario.",
       "successTitle": "¡Pedido Realizado!",
-      "successMsg": "Tu pedido ha sido registrado con éxito."
+      "successMsg": "Tu pedido fue registrado. Muy pronto te escribiremos por WhatsApp para confirmarlo.",
+      "errors": {
+        "nameMin": "Ingresa tu nombre completo (mínimo 3 caracteres)",
+        "addressMin": "Ingresa una dirección completa (mínimo 6 caracteres)",
+        "whatsappInvalid": "Ingresa un número de WhatsApp válido (10 a 15 dígitos)",
+        "detailsMax": "Las notas no pueden superar 300 caracteres"
+      }
     }
   }
-
 }

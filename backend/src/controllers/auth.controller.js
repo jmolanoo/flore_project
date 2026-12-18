@@ -1,107 +1,35 @@
-import bcrypt from 'bcrypt';
-import User from '../models/user.model.js';
-import { createAccessToken } from '../libs/jwt.js';
-import jwt from 'jsonwebtoken'
-import { TOKEN_SECRET } from '../config.js';
+import * as authService from "../services/auth.service.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { clearAuthCookie, setAuthCookie } from "../utils/cookie.js";
 
-export const register = async (req, res) => {
-   const {email, password, username } = req.body;
+export const register = asyncHandler(async (req, res) => {
+  const { user, token } = await authService.registerUser(req.body);
+  setAuthCookie(res, token);
+  res.status(201).json(user);
+});
 
-   try {
-    const userFound = await User.findOne({email});
-    if(userFound)
-        return res.status(400).json(["the email is alredy in use"]);
+export const login = asyncHandler(async (req, res) => {
+  const { user, token } = await authService.loginUser(req.body);
+  setAuthCookie(res, token);
+  res.status(200).json(user);
+});
 
-    const passwordHash = await bcrypt.hash(password, 10)
-
-    const newUser = new User({
-        username,
-        email,
-        password: passwordHash,
-    });
-
-    const userSaved = await newUser.save();
-    const token = await createAccessToken({ id: userSaved._id, role: userSaved.role });
-
-    res.cookie("token", token);
-    res.json({
-        id: userSaved._id,
-        username: userSaved.username,
-        email: userSaved.email,
-        role: userSaved.role,
-        createdAt: userSaved.createdAt,
-        updatedAt: userSaved.updatedAt,
-    })
-   } catch (error) {
-        res.status(500).json({ message: error.message});
-   }
-}
-
-export const login = async (req, res) => {
-  const { email, password } = req.body;
-
-  const userFound = await User.findOne({ email });
-  if (!userFound)
-    return res.status(400).json(["User not found"]);
-
-  const isMatch = await bcrypt.compare(password, userFound.password);
-  if (!isMatch)
-    return res.status(400).json(["Invalid credentials"]);
-
-  const token = createAccessToken({
-    id: userFound._id,
-    role: userFound.role
-  });
-
-  res.cookie("token", token);
-
-  res.json({
-    id: userFound._id,
-    username: userFound.username,
-    email: userFound.email,
-    role: userFound.role,
-  });
+export const logout = (_req, res) => {
+  clearAuthCookie(res);
+  res.status(200).json({ message: "Sesión cerrada correctamente" });
 };
 
+export const profile = asyncHandler(async (req, res) => {
+  const user = await authService.getUserById(req.user.id);
+  res.status(200).json(user);
+});
 
-export const logout = (req, res) => {
-    res.cookie("token", "", {
-        expires: new Date(0),
-    });
-    return res.sendStatus(200);
-};
+export const updateProfile = asyncHandler(async (req, res) => {
+  const user = await authService.updateUserProfile(req.user.id, req.body);
+  res.status(200).json(user);
+});
 
-export const profile = async (req, res) => {
-    const userFound = await User.findById(req.user.id);
-    
-    if(!userFound) return res.status(400).json({message: "Usuario no encontrado"});
-    
-    return res.json({
-        id: userFound._id,
-        username: userFound.username,
-        email: userFound.email,
-        role: userFound.role,
-        createdAt: userFound.createdAt,
-        updatedAt: userFound.updatedAt,
-    })
-}
-
-export const verifyToken = async (req, res) => {
-    const {token} = req.cookies;
-
-    if(!token) return res.status(401).json({ message: "Unauthirized"});
-
-    jwt.verify(token, TOKEN_SECRET, async (err, user)=> {
-        if(err) return res.status(401).json({ message:"Unauthirized" });
-
-        const userFound = await User.findById(user.id);
-        if(!userFound) return res.status(401).json({ message:"Unauthirized" });
-
-        return res.json({
-            id: userFound._id,
-            username: userFound.username,
-            email: userFound.email,
-            role: userFound.role,
-        });
-    });
-};
+export const verifyToken = asyncHandler(async (req, res) => {
+  const user = await authService.getUserById(req.user.id);
+  res.status(200).json(user);
+});

@@ -1,22 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from "react";
 
 const useNavbarAnimation = () => {
   const [showNavbar, setShowNavbar] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > lastScrollY) {
-        setShowNavbar(false);
-      } else {
-        setShowNavbar(true);
-      }
-      setLastScrollY(window.scrollY);
+      const currentY = window.scrollY;
+      setShowNavbar(currentY <= lastScrollYRef.current || currentY <= 20);
+      lastScrollYRef.current = currentY;
     };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return showNavbar;
 };

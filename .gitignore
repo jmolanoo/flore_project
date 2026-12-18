@@ -1,5 +1,28 @@
+# Dependencies & build outputs
 node_modules/
-.env
-.env.local
 dist/
+build/
+coverage/
+.vitest/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS & editor junk
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local video recordings (keep docs/assets/demo.gif tracked)
+*.mp4
+*.webm
+docs/assets/*.mp4
+docs/assets/*.webm
