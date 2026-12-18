@@ -13,6 +13,8 @@
   <img src="https://img.shields.io/badge/Docker-Compose-4a3046?style=for-the-badge&logo=docker&logoColor=f7eef5" alt="Docker Compose"/>
   <img src="https://img.shields.io/badge/WhatsApp-Web_Directo-6e4b68?style=for-the-badge&logo=whatsapp&logoColor=ffffff" alt="WhatsApp Web Directo"/>
   <img src="https://img.shields.io/badge/Bilingüe-ES_%2F_EN-9C7696?style=for-the-badge" alt="Bilingüe ES / EN"/>
+  <a href="https://github.com/jmolanoo/flore_project/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/jmolanoo/flore_project/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI" alt="CI Status"/></a>
+  <a href="https://github.com/jmolanoo/flore_project/actions/workflows/ci.yml"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/jmolanoo/flore_project/badges/coverage.json&style=for-the-badge" alt="Cobertura"/></a>
 </p>
 
 <p align="center">
@@ -122,6 +124,27 @@
 | **Base de Datos** | MongoDB 7 con carga automática de menú, mesas, clientes y pedidos de ejemplo |
 | **Integraciones** | WhatsApp Web directo (`web.whatsapp.com`), alertas en tiempo real (SSE), OpenAPI / Swagger |
 | **Despliegue** | Docker Compose (`frontend` Nginx, `backend` API, `mongodb` 7) |
+
+---
+
+## Pruebas y Cobertura
+
+La plataforma cuenta con **16 pruebas automatizadas** (**9 de integración en backend** y **7 de interfaz en frontend**) ejecutadas automáticamente en cada `push` con **GitHub Actions** (levantando un contenedor `mongo:7` real para backend), junto con `ESLint`, build de producción y reportes de cobertura **Vitest V8**:
+
+| Capa | Cantidad | Herramientas y alcance |
+| :--- | :--- | :--- |
+| **Backend (Integración API)** | **9 pruebas** (`5` archivos) | `Vitest` + `Supertest` + `@vitest/coverage-v8` + `MongoDB 7` (registro/RBAC, órdenes y precios server-side, reservas por aforo, ajustes WhatsApp y usuarios) |
+| **Frontend (UI & Flujos)** | **7 pruebas** (`4` archivos) | `Vitest` + `Testing Library` + `@vitest/coverage-v8` + `ESLint` + `vite build` |
+
+```bash
+# Backend: ejecutar las 9 pruebas de integración con cobertura (requiere MongoDB en MONGODB_URI)
+cd backend
+npm run test:coverage
+
+# Frontend: lint, 7 pruebas con cobertura y build de producción
+cd frontend
+npm run lint && npm run test:coverage && npm run build
+```
 
 ---
 

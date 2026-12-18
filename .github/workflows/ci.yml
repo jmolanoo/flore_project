@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backend-tests:
+    name: Backend · Vitest + Supertest + MongoDB
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.runCommand({ ping: 1 })' --quiet"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Vitest + Supertest integration tests with coverage
+        env:
+          NODE_ENV: test
+          MONGODB_URI: mongodb://127.0.0.1:27017/flore_test
+          TOKEN_SECRET: test-jwt-secret-ci-flore-2026
+          FRONTEND_URL: http://localhost:5173
+          COOKIE_SECURE: 'false'
+        run: npm run test:coverage
+
+      - name: Compute Vitest coverage badge JSON
+        working-directory: .
+        run: |
+          python3 - <<'PY'
+          import json, os
+          with open("backend/coverage/coverage-summary.json", encoding="utf-8") as f:
+              total = json.load(f)["total"]["lines"]
+          pct = float(total["pct"])
+          covered = int(total["covered"])
+          num = int(total["total"])
+          color = (
+              "brightgreen" if pct >= 80 else
+              "green" if pct >= 65 else
+              "yellowgreen" if pct >= 50 else
+              "yellow" if pct >= 35 else
+              "orange"
+          )
+          payload = {"schemaVersion": 1, "label": "cobertura", "message": f"{pct:.1f}%", "color": color}
+          os.makedirs(".badge-out", exist_ok=True)
+          with open(".badge-out/coverage.json", "w", encoding="utf-8") as f:
+              json.dump(payload, f)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as s:
+              s.write(f"### Floré Brunch Backend Coverage (Vitest V8)\n- **Lines covered:** {covered}/{num} (**{pct:.1f}%**)\n")
+          print(f"Backend Vitest line coverage: {pct:.1f}% ({covered}/{num})")
+          PY
+
+      - name: Upload backend coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-vitest-coverage
+          path: backend/coverage
+
+      - name: Publish coverage badge JSON
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin badges >/dev/null 2>&1; then
+            git fetch origin badges
+            git checkout -B badges origin/badges
+          else
+            git checkout --orphan badges
+            git rm -rf --cached . >/dev/null 2>&1 || true
+          fi
+          cp .badge-out/coverage.json coverage.json
+          git add -f coverage.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ci): update Floré Brunch coverage badge"
+            git push origin badges
+          fi
+
+  frontend-checks:
+    name: Frontend · ESLint + Vitest + Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run Vitest with coverage
+        run: npm run test:coverage
+
+      - name: Summarize frontend coverage
+        run: |
+          python3 - <<'PY'
+          import json, os
+          with open("coverage/coverage-summary.json", encoding="utf-8") as f:
+              total = json.load(f)["total"]["lines"]
+          pct = float(total["pct"])
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as s:
+              s.write(f"### Floré Brunch Frontend Coverage (Vitest V8)\n- **Lines:** {pct:.1f}% ({total['covered']}/{total['total']})\n")
+          PY
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Upload frontend coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-vitest-coverage
+          path: frontend/coverage

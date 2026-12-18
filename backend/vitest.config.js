@@ -6,5 +6,9 @@ export default defineConfig({
     testTimeout: 15000,
     fileParallelism: false,
     setupFiles: ["./tests/setup.js"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json-summary", "html"],
+    },
   },
 });
